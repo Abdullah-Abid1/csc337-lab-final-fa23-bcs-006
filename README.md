@@ -2,6 +2,10 @@
 
 CSC337 Advanced Web Technologies, Lab Final Term Exam. **Abdullah Abid, FA23-BCS-006.**
 
+- **Live (Vercel):** https://csc337-lab-final-fa23-bcs-006.vercel.app
+- **Health check:** https://csc337-lab-final-fa23-bcs-006.vercel.app/api/health
+- **Repository:** https://github.com/Abdullah-Abid1/csc337-lab-final-fa23-bcs-006
+
 Variant **2** (last digit 6, and 6 mod 4 = 2): Resource A = **Study room**, Booking B = **Booking**, the rule that returns **409** = *time slot overlaps*.
 
 Stack: Next.js 15 (App Router), TypeScript, Tailwind CSS v4, TanStack Query v5, NextAuth v4 (Credentials), pino, Jest + React Testing Library, Playwright.
