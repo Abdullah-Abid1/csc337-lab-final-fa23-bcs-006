@@ -23,64 +23,71 @@ Stack: Next.js 15 (App Router), TypeScript, Tailwind CSS v4, TanStack Query v5, 
 
 `DECISIONS.md` gives the reason for each choice.
 
-## API
+## API: `backend/` (my Lab Mid API, updated for the Final)
 
-The frontend talks to the midterm REST API through **`API_BASE_URL`** (an environment variable, never committed).
-The repo also contains a mock of that API under `app/api/v1/*`, with the same endpoints, an in-memory
-store, and JWT access tokens. That way the app can run and be deployed on its own: set `API_BASE_URL` to the
-app's own URL. To use the real midterm API, set `API_BASE_URL` to its URL instead.
+The backend is my **CSC337 Lab Mid** Express API (Variant 2: Study Room), moved into `backend/` and updated
+to the Lab Final contract. The original midterm design is in `backend/DESIGN-midterm.md`.
+The frontend only talks to it through **`API_BASE_URL`**, which is an environment variable and is never committed.
+
+- **Live API:** https://csc337-api-fa23-bcs-006.vercel.app/api/v1 (a separate Vercel project)
+- **Kept from the midterm:** JWT + RBAC (`authenticate` / `authorize`), the overlap rule (409), the state machine (pending → confirmed → completed, or cancelled; anything else is 422), the cache-aside room cache (`X-Cache`), and the Socket.IO event catalogue (live events run locally with `npm start`; Vercel serverless can't hold WebSockets).
+- **Changed for the Final:**
+  - Everything is under `/api/v1`.
+  - Login takes `username` and returns `accessToken`. The test users are `student1` / `staff1`, password `pass1234`.
+  - `/resources` is public and paginated.
+  - `/bookings/mine` was added.
+  - Invalid input returns 422.
+  - pino logging with `x-correlation-id`.
+  - Supertest tests.
 
 | Method | URI | Notes |
 |---|---|---|
 | POST | `/api/v1/auth/login` | `{ username, password }` returns `{ accessToken, user: { role } }` |
-| GET | `/api/v1/resources?page=&limit=&q=` | public, returns `{ data, meta }` |
+| GET | `/api/v1/resources?page=&limit=&q=` | public, returns `{ data, meta: { page, limit, total, totalPages } }` |
 | GET | `/api/v1/resources/:id` | public, 404 if not found |
-| POST | `/api/v1/bookings` | student only, returns 201, 409 (overlap) or 422 (invalid) |
+| POST | `/api/v1/bookings` | student only; `{ roomId, startTime, endTime }` returns 201, 409 (overlap) or 422 (invalid) |
 | GET | `/api/v1/bookings/mine` | student only |
-| PATCH | `/api/v1/bookings/:id/status` | staff only, forward-only: pending → confirmed → completed |
-| GET | `/api/v1/bookings` | staff only (extra endpoint, used by the staff page) |
+| PATCH | `/api/v1/bookings/:id/status` | staff only, forward-only |
+| GET | `/api/v1/bookings` | staff only (used by `/staff`) |
+
+The midterm paths (`/api/rooms`, `/api/bookings/me`, e-mail logins) still work as aliases.
 
 Frontend Route Handlers (backend-for-frontend): `/api/bookings`, `/api/rooms`, `/api/staff/bookings` (checks the role again on the server), `/api/health`, and `/api/auth/*` (NextAuth).
-
-Test users: `student1 / pass1234`, `student2 / pass1234`, `staff1 / pass1234`.
 
 ## Run locally
 
 ```bash
-npm install
-cp .env.example .env.local     # then fill in the two secrets
-npm run build && npm start     # http://localhost:3000
+npm install && (cd backend && npm install)
+cp .env.example .env.local          # API_BASE_URL=http://localhost:4000, then fill in NEXTAUTH_SECRET
+cd backend && npm start             # API on http://localhost:4000/api/v1 (+ Socket.IO)
+npm run build && npm start          # frontend on http://localhost:3000 (in a second terminal)
 ```
 
 ## Tests
 
 ```bash
-npm test            # Jest + RTL component tests (BookingForm, ResourceCard)
+npm test                    # Jest + RTL component tests (BookingForm, ResourceCard)
 npx playwright install chromium
-npm run test:e2e    # Playwright: student1 logs in, books a room, and sees it in the list (+ 409 rollback)
+npm run test:e2e            # Playwright starts the API + frontend: student1 logs in, books, sees it (+ 409 rollback)
+cd backend && npm test      # Supertest API tests (login, pagination, 401/403, 201/409/422, state machine)
 ```
 
 ## Observability
 
 - `GET /api/health` returns `{ status, uptime, timestamp, dependencies: { api: { status: "up" | "down", latencyMs } } }`. It returns **200** when the API is reachable and **503** when it is down.
-- `middleware.ts` reads `x-correlation-id` from the request, or creates a UUID if there is none. It passes the ID on to the handlers and echoes it in the response header. Every pino log line for that request includes `correlationId`.
+- `middleware.ts` reads `x-correlation-id`, or creates a UUID if there is none. It passes the ID on to the handlers and echoes it in the response header. Every pino log line includes `correlationId`. The frontend forwards the header to the API, which logs it with pino too, so one ID follows the request across both services.
 
 ```bash
-curl -i -H "x-correlation-id: exam-FA23-BCS-006" https://<your-app>.vercel.app/api/health
+curl -i -H "x-correlation-id: exam-FA23-BCS-006" https://csc337-lab-final-fa23-bcs-006.vercel.app/api/health
 ```
 
 Evidence: `evidence/tests.png`, `evidence/logs.txt`, and `evidence/screenshots/`.
 
-## Deploy (Vercel)
+## Deploy (Vercel): two projects
 
-Import the GitHub repo in Vercel. In **Settings → Environment Variables**, add:
+| Project | Root | Environment variables (Vercel → Settings → Environment Variables) |
+|---|---|---|
+| `csc337-lab-final-fa23-bcs-006` (frontend) | repo root | `API_BASE_URL=https://csc337-api-fa23-bcs-006.vercel.app`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET` |
+| `csc337-api-fa23-bcs-006` (API) | `backend/` | `JWT_SECRET` |
 
-| Name | Value |
-|---|---|
-| `API_BASE_URL` | `https://<your-app>.vercel.app` (or the real midterm API URL) |
-| `NEXTAUTH_URL` | `https://<your-app>.vercel.app` |
-| `NEXTAUTH_SECRET` | a long random string |
-| `API_JWT_SECRET` | another long random string |
-
-Then redeploy. Note: the mock API keeps its data in memory. On Vercel, each serverless instance has its own
-copy, and the data resets on a cold start.
+Note: the API keeps its data in memory, as in the midterm. On Vercel, the data resets when the function cold-starts.

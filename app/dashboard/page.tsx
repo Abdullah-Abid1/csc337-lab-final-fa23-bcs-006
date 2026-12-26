@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import BookingForm from "@/components/BookingForm";
 import StatusBadge from "@/components/StatusBadge";
-import type { Booking, NewBookingInput, StudyRoom } from "@/lib/types";
+import { formatSlot, toBookingBody, type Booking, type BookingFormValues, type StudyRoom } from "@/lib/types";
 
 class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -18,7 +18,7 @@ class ApiError extends Error {
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, body.message ?? `Request failed (HTTP ${res.status})`);
+  if (!res.ok) throw new ApiError(res.status, body.message ?? body.error ?? `Request failed (HTTP ${res.status})`);
   return body as T;
 }
 
@@ -40,11 +40,11 @@ export default function DashboardPage() {
   });
 
   const createBooking = useMutation({
-    mutationFn: (input: NewBookingInput) =>
+    mutationFn: (input: BookingFormValues) =>
       getJson<Booking>("/api/bookings", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify(toBookingBody(input)),
       }),
 
     // Optimistic update: show the booking immediately...
@@ -52,12 +52,13 @@ export default function DashboardPage() {
       setApiError(null);
       await queryClient.cancelQueries({ queryKey: BOOKINGS_KEY });
       const previous = queryClient.getQueryData<Booking[]>(BOOKINGS_KEY);
-      const room = rooms.data?.find((r) => r.id === input.resourceId);
+      const room = rooms.data?.find((r) => r.id === input.roomId);
       const optimistic: Booking = {
-        ...input,
+        ...toBookingBody(input),
         id: `temp-${Date.now()}`,
-        resourceName: room?.name ?? input.resourceId,
-        userId: "me",
+        roomName: room?.name ?? input.roomId,
+        studentId: "me",
+        studentName: session?.user.name ?? "me",
         username: session?.user.username ?? "me",
         status: "pending",
         createdAt: new Date().toISOString(),
@@ -130,9 +131,9 @@ export default function DashboardPage() {
                   className={`flex items-center justify-between gap-3 py-3 ${b.optimistic ? "opacity-60" : ""}`}
                 >
                   <div>
-                    <p className="font-medium">{b.resourceName}</p>
+                    <p className="font-medium">{b.roomName}</p>
                     <p className="text-sm text-slate-600">
-                      {b.date} · {b.startTime}–{b.endTime}
+                      {formatSlot(b)}
                     </p>
                   </div>
                   {b.optimistic ? (

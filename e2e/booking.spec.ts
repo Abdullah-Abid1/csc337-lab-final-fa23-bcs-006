@@ -15,7 +15,7 @@ test("student1 logs in, creates a booking and sees it in the list", async ({ pag
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("heading", { name: "My bookings" })).toBeVisible();
 
-  await page.getByLabel("Study room").selectOption("room-4");
+  await page.getByLabel("Study room").selectOption("r_103");
   await page.getByLabel("Date").fill(date);
   await page.getByLabel("Start time").fill("13:00");
   await page.getByLabel("End time").fill("14:00");
@@ -23,7 +23,7 @@ test("student1 logs in, creates a booking and sees it in the list", async ({ pag
 
   const item = page.getByTestId("booking-item").filter({ hasText: `${date} · 13:00–14:00` });
   await expect(item).toBeVisible();
-  await expect(item).toContainText("Study Room 04");
+  await expect(item).toContainText("Study Room 103");
   await expect(item).toContainText("pending"); // confirmed by the API, no longer optimistic
 
   // Same slot again -> API returns 409, message shown and optimistic row rolled back.

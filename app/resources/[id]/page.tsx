@@ -42,12 +42,12 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
           <h1 className="text-2xl font-bold">{room.name}</h1>
           <span
             className={
-              room.available
+              room.isActive
                 ? "rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800"
                 : "rounded-full bg-rose-100 px-3 py-1 text-sm font-semibold text-rose-800"
             }
           >
-            {room.available ? "Available" : "Unavailable (maintenance)"}
+            {room.isActive ? "Available" : "Unavailable (maintenance)"}
           </span>
         </div>
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -66,13 +66,13 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
         </dl>
         <h2 className="mt-6 text-sm font-semibold text-slate-700">Amenities</h2>
         <ul className="mt-2 flex flex-wrap gap-2">
-          {room.amenities.map((a) => (
-            <li key={a} className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700">
+          {room.features.map((a) => (
+            <li key={a} className="rounded-full bg-slate-100 px-3 py-1 text-sm capitalize text-slate-700">
               {a}
             </li>
           ))}
         </ul>
-        {room.available && (
+        {room.isActive && (
           <Link
             href="/dashboard"
             className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"

@@ -1,0 +1,21 @@
+{
+  "name": "campus-booking-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CSC337 Campus Resource Booking API (Variant 2: Study Room) - Lab Mid, updated for the Lab Final - FA23-BCS-006",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pino": "^9.6.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.0"
+  }
+}

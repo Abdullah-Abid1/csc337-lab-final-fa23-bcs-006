@@ -7,5 +7,6 @@ export default createJestConfig({
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/$1" },
-  testPathIgnorePatterns: ["/node_modules/", "/e2e/", "/.next/"],
+  testPathIgnorePatterns: ["/node_modules/", "/e2e/", "/.next/", "/backend/"],
+  modulePathIgnorePatterns: ["<rootDir>/backend/"],
 });

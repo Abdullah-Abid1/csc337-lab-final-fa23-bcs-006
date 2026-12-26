@@ -35,7 +35,7 @@ export default async function ResourcesPage({
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search by name, building or amenity (e.g. Library, Projector)"
+          placeholder="Search by name, building or amenity (e.g. Library, projector)"
           aria-label="Search study rooms"
           className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
         />

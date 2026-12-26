@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import StatusBadge from "@/components/StatusBadge";
 import { getServerToken } from "@/lib/auth";
 import { apiUrl } from "@/lib/config";
-import { STATUS_ORDER, type Booking } from "@/lib/types";
+import { STATUS_ORDER, formatSlot, type Booking } from "@/lib/types";
 
 export const metadata = { title: "Staff" };
 // SSR (dynamic): reads the session cookie and shows live data for staff only.
@@ -59,13 +59,14 @@ export default async function StaffPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {data.map((b) => {
-              const next = STATUS_ORDER[STATUS_ORDER.indexOf(b.status) + 1];
+              const i = STATUS_ORDER.indexOf(b.status);
+              const next = i === -1 ? undefined : STATUS_ORDER[i + 1]; // cancelled/completed: no action
               return (
                 <tr key={b.id}>
-                  <td className="px-4 py-3 font-medium">{b.resourceName}</td>
+                  <td className="px-4 py-3 font-medium">{b.roomName}</td>
                   <td className="px-4 py-3">{b.username}</td>
                   <td className="px-4 py-3">
-                    {b.date} · {b.startTime}–{b.endTime}
+                    {formatSlot(b)}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={b.status} />
@@ -80,7 +81,7 @@ export default async function StaffPage() {
                         </button>
                       </form>
                     ) : (
-                      <span className="text-xs text-slate-400">Done</span>
+                      <span className="text-xs text-slate-400">—</span>
                     )}
                   </td>
                 </tr>

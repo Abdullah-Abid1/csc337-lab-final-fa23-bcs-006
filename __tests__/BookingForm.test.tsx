@@ -4,7 +4,7 @@ import BookingForm from "@/components/BookingForm";
 import type { StudyRoom } from "@/lib/types";
 
 const rooms: StudyRoom[] = [
-  { id: "room-1", name: "Study Room 01", building: "Library", floor: 1, capacity: 4, amenities: ["Wi-Fi"], available: true },
+  { id: "r_101", name: "Study Room 101", building: "Library", floor: 1, capacity: 6, features: ["whiteboard"], isActive: true },
 ];
 
 describe("BookingForm", () => {
@@ -19,7 +19,7 @@ describe("BookingForm", () => {
   });
 
   it("shows the message returned by the API (409) next to the form", () => {
-    const msg = "Time slot overlaps: Study Room 01 is already booked on 2027-01-15 from 10:00 to 12:00.";
+    const msg = "Time slot overlaps: Study Room 101 is already booked on 2027-01-15 from 10:00 to 12:00.";
     render(<BookingForm rooms={rooms} onSubmit={jest.fn()} apiError={msg} />);
 
     expect(screen.getByTestId("api-error")).toHaveTextContent(msg);

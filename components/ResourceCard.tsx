@@ -9,18 +9,18 @@ export default function ResourceCard({ room }: { room: StudyRoom }) {
         <span
           data-testid="availability"
           className={
-            room.available
+            room.isActive
               ? "rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800"
               : "rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800"
           }
         >
-          {room.available ? "Available" : "Unavailable"}
+          {room.isActive ? "Available" : "Unavailable"}
         </span>
       </div>
       <p className="mt-1 text-sm text-slate-600">
         {room.building} · Floor {room.floor} · Seats {room.capacity}
       </p>
-      <p className="mt-2 text-xs text-slate-500">{room.amenities.join(" · ")}</p>
+      <p className="mt-2 text-xs text-slate-500">{room.features.join(" · ")}</p>
       <Link
         href={`/resources/${room.id}`}
         className="mt-4 text-sm font-semibold text-indigo-700 hover:underline"

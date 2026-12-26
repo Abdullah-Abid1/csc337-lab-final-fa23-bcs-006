@@ -3,20 +3,20 @@ PS C:\Users\abdul\csc337-lab-final> npm test
 > csc337-lab-final@0.1.0 test
 > jest --verbose --reporters=default
 
-PASS __tests__/BookingForm.test.tsx
-  BookingForm
-    ✓ shows a validation message and does not submit when the input is empty (110 ms)
-    ✓ shows the message returned by the API (409) next to the form (3 ms)
-
 PASS __tests__/ResourceCard.test.tsx
   ResourceCard
-    ✓ shows 'Available' for an available study room (10 ms)
-    ✓ shows 'Unavailable' for a room closed for maintenance (1 ms)
+    ✓ shows 'Available' for an available study room (154 ms)
+    ✓ shows 'Unavailable' for a room closed for maintenance (9 ms)
+
+PASS __tests__/BookingForm.test.tsx
+  BookingForm
+    ✓ shows a validation message and does not submit when the input is empty (220 ms)
+    ✓ shows the message returned by the API (409) next to the form (4 ms)
 
 Test Suites: 2 passed, 2 total
 Tests:       4 passed, 4 total
 Snapshots:   0 total
-Time:        1.427 s
+Time:        4.304 s
 Ran all test suites.
 PS C:\Users\abdul\csc337-lab-final> npm run test:e2e
 
@@ -26,6 +26,24 @@ PS C:\Users\abdul\csc337-lab-final> npm run test:e2e
 
 Running 1 test using 1 worker
 
-  ✓  1 [chromium] › e2e\booking.spec.ts:3:1 › student1 logs in, creates a booking and sees it in the list (1.7s)
+  ✓  1 [chromium] › e2e\booking.spec.ts:3:1 › student1 logs in, creates a booking and sees it in the list (1.4s)
 
-  1 passed (5.1s)
+  1 passed (12.4s)
+PS C:\Users\abdul\csc337-lab-final\backend> npm test
+
+> campus-booking-api@2.0.0 test
+> node --test test/
+
+✓ login returns accessToken and role; wrong password is 401 (235.6815ms)
+✓ resources are public, paginated and searchable; unknown id is 404 (18.5334ms)
+✓ bookings/mine needs a token (401) and the student role (403) (165.6389ms)
+✓ create booking: 201, overlapping slot 409, invalid 422 (86.5429ms)
+✓ status is forward-only and staff-only to confirm (101.86ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1876.4748

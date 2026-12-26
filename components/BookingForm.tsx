@@ -1,33 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import type { NewBookingInput, StudyRoom } from "@/lib/types";
+import type { BookingFormValues, StudyRoom } from "@/lib/types";
 
 interface Props {
   rooms: StudyRoom[];
-  onSubmit: (input: NewBookingInput) => void;
+  onSubmit: (input: BookingFormValues) => void;
   pending?: boolean;
   /** Message returned by the API (for example the 409 "Time slot overlaps" message). */
   apiError?: string | null;
 }
 
-export function validateBooking(v: NewBookingInput): string | null {
-  if (!v.resourceId || !v.date || !v.startTime || !v.endTime)
+export function validateBooking(v: BookingFormValues): string | null {
+  if (!v.roomId || !v.date || !v.startTime || !v.endTime)
     return "Please fill in all fields: study room, date, start time and end time.";
   if (v.startTime >= v.endTime) return "End time must be after the start time.";
   return null;
 }
 
 export default function BookingForm({ rooms, onSubmit, pending, apiError }: Props) {
-  const [values, setValues] = useState<NewBookingInput>({
-    resourceId: "",
+  const [values, setValues] = useState<BookingFormValues>({
+    roomId: "",
     date: "",
     startTime: "",
     endTime: "",
   });
   const [error, setError] = useState<string | null>(null);
 
-  const set = (k: keyof NewBookingInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+  const set = (k: keyof BookingFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setValues((v) => ({ ...v, [k]: e.target.value }));
 
   function handleSubmit(e: React.FormEvent) {
@@ -43,12 +43,12 @@ export default function BookingForm({ rooms, onSubmit, pending, apiError }: Prop
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4" aria-label="Create booking">
       <div>
-        <label htmlFor="resourceId" className="text-sm font-medium text-slate-700">Study room</label>
-        <select id="resourceId" value={values.resourceId} onChange={set("resourceId")} className={input}>
+        <label htmlFor="roomId" className="text-sm font-medium text-slate-700">Study room</label>
+        <select id="roomId" value={values.roomId} onChange={set("roomId")} className={input}>
           <option value="">Choose a study room…</option>
           {rooms.map((r) => (
-            <option key={r.id} value={r.id} disabled={!r.available}>
-              {r.name} ({r.building}){r.available ? "" : " - unavailable"}
+            <option key={r.id} value={r.id} disabled={!r.isActive}>
+              {r.name} ({r.building}){r.isActive ? "" : " - unavailable"}
             </option>
           ))}
         </select>
