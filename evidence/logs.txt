@@ -1,0 +1,43 @@
+CSC337 Lab Final - Q4 structured logging with correlation ID
+Student: Abdullah Abid (FA23-BCS-006)   Captured: 2026-12-26T12:46:48Z
+Server: next start (production build), logger: pino (JSON lines on stdout)
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-006" http://localhost:3000/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-006
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+cache-control: no-store
+content-type: application/json
+Date: Sat, 26 Dec 2026 12:46:47 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"ok","uptime":66,"timestamp":"2026-12-26T12:46:47.444Z","dependencies":{"api":{"status":"up","latencyMs":19}}}
+
+
+----- server log lines written for this request (all share correlationId exam-FA23-BCS-006) -----
+{"level":30,"time":"2026-12-26T12:46:47.424Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006","method":"GET","path":"/api/health","component":"health","msg":"health check started"}
+{"level":30,"time":"2026-12-26T12:46:47.439Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006","method":"GET","path":"/api/v1/resources","component":"api","q":"","page":1,"limit":1,"total":14,"msg":"listed resources"}
+{"level":30,"time":"2026-12-26T12:46:47.444Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006","method":"GET","path":"/api/health","component":"health","api":{"status":"up","latencyMs":19},"msg":"dependency check passed"}
+{"level":30,"time":"2026-12-26T12:46:47.445Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006","method":"GET","path":"/api/health","component":"health","statusCode":200,"msg":"health check completed"}
+
+
+===== Extra: API down -> 503 (second server started with API_BASE_URL=http://localhost:3999, nothing listening) =====
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-006-down" http://localhost:3001/api/health
+HTTP/1.1 503 Service Unavailable
+x-correlation-id: exam-FA23-BCS-006-down
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+cache-control: no-store
+content-type: application/json
+Date: Sat, 26 Dec 2026 12:54:08 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"degraded","uptime":1,"timestamp":"2026-12-26T12:54:08.633Z","dependencies":{"api":{"status":"down","latencyMs":15,"error":"fetch failed"}}}
+
+----- server log lines for this request -----
+{"level":30,"time":"2026-12-26T12:54:08.618Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006-down","method":"GET","path":"/api/health","component":"health","msg":"health check started"}
+{"level":50,"time":"2026-12-26T12:54:08.633Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006-down","method":"GET","path":"/api/health","component":"health","api":{"status":"down","latencyMs":15,"error":"fetch failed"},"msg":"dependency check failed: API unreachable"}
+{"level":30,"time":"2026-12-26T12:54:08.634Z","service":"campus-booking-web","correlationId":"exam-FA23-BCS-006-down","method":"GET","path":"/api/health","component":"health","statusCode":503,"msg":"health check completed"}

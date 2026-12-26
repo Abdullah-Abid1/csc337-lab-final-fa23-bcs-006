@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // pino uses Node APIs; keep it out of the server bundle.
+  serverExternalPackages: ["pino"],
+  outputFileTracingRoot: __dirname,
 };
 
 export default nextConfig;

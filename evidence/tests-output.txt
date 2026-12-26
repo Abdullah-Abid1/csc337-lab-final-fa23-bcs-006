@@ -1,0 +1,31 @@
+PS C:\Users\abdul\csc337-lab-final> npm test
+
+> csc337-lab-final@0.1.0 test
+> jest --verbose --reporters=default
+
+PASS __tests__/BookingForm.test.tsx
+  BookingForm
+    ✓ shows a validation message and does not submit when the input is empty (110 ms)
+    ✓ shows the message returned by the API (409) next to the form (3 ms)
+
+PASS __tests__/ResourceCard.test.tsx
+  ResourceCard
+    ✓ shows 'Available' for an available study room (10 ms)
+    ✓ shows 'Unavailable' for a room closed for maintenance (1 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        1.427 s
+Ran all test suites.
+PS C:\Users\abdul\csc337-lab-final> npm run test:e2e
+
+> csc337-lab-final@0.1.0 test:e2e
+> playwright test
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e\booking.spec.ts:3:1 › student1 logs in, creates a booking and sees it in the list (1.7s)
+
+  1 passed (5.1s)

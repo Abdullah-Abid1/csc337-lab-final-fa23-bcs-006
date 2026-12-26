@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Campus Resource Booking Service: Next.js frontend
 
-## Getting Started
+CSC337 Advanced Web Technologies, Lab Final Term Exam. **Abdullah Abid, FA23-BCS-006.**
 
-First, run the development server:
+Variant **2** (last digit 6, and 6 mod 4 = 2): Resource A = **Study room**, Booking B = **Booking**, the rule that returns **409** = *time slot overlaps*.
+
+Stack: Next.js 15 (App Router), TypeScript, Tailwind CSS v4, TanStack Query v5, NextAuth v4 (Credentials), pino, Jest + React Testing Library, Playwright.
+
+## Pages
+
+| Route | What it is | Rendering |
+|---|---|---|
+| `/` | Landing page with a description and links | SSG |
+| `/resources` | Study rooms, with search (`?q=`) and pagination (`?page=`) | SSR (no cache) |
+| `/resources/[id]` | Room detail page. An unknown id shows a custom 404 | ISR (revalidate 60 s) |
+| `/dashboard` | The student's bookings and a booking form | Client Component (TanStack Query) |
+| `/staff` | All bookings, with forward-only status changes | SSR + server-side role check |
+| `/login` | Credentials login | static shell + client form |
+
+`DECISIONS.md` gives the reason for each choice.
+
+## API
+
+The frontend talks to the midterm REST API through **`API_BASE_URL`** (an environment variable, never committed).
+The repo also contains a mock of that API under `app/api/v1/*`, with the same endpoints, an in-memory
+store, and JWT access tokens. That way the app can run and be deployed on its own: set `API_BASE_URL` to the
+app's own URL. To use the real midterm API, set `API_BASE_URL` to its URL instead.
+
+| Method | URI | Notes |
+|---|---|---|
+| POST | `/api/v1/auth/login` | `{ username, password }` returns `{ accessToken, user: { role } }` |
+| GET | `/api/v1/resources?page=&limit=&q=` | public, returns `{ data, meta }` |
+| GET | `/api/v1/resources/:id` | public, 404 if not found |
+| POST | `/api/v1/bookings` | student only, returns 201, 409 (overlap) or 422 (invalid) |
+| GET | `/api/v1/bookings/mine` | student only |
+| PATCH | `/api/v1/bookings/:id/status` | staff only, forward-only: pending → confirmed → completed |
+| GET | `/api/v1/bookings` | staff only (extra endpoint, used by the staff page) |
+
+Frontend Route Handlers (backend-for-frontend): `/api/bookings`, `/api/rooms`, `/api/staff/bookings` (checks the role again on the server), `/api/health`, and `/api/auth/*` (NextAuth).
+
+Test users: `student1 / pass1234`, `student2 / pass1234`, `staff1 / pass1234`.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # then fill in the two secrets
+npm run build && npm start     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tests
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test            # Jest + RTL component tests (BookingForm, ResourceCard)
+npx playwright install chromium
+npm run test:e2e    # Playwright: student1 logs in, books a room, and sees it in the list (+ 409 rollback)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Observability
 
-## Learn More
+- `GET /api/health` returns `{ status, uptime, timestamp, dependencies: { api: { status: "up" | "down", latencyMs } } }`. It returns **200** when the API is reachable and **503** when it is down.
+- `middleware.ts` reads `x-correlation-id` from the request, or creates a UUID if there is none. It passes the ID on to the handlers and echoes it in the response header. Every pino log line for that request includes `correlationId`.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+curl -i -H "x-correlation-id: exam-FA23-BCS-006" https://<your-app>.vercel.app/api/health
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Evidence: `evidence/tests.png`, `evidence/logs.txt`, and `evidence/screenshots/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy (Vercel)
 
-## Deploy on Vercel
+Import the GitHub repo in Vercel. In **Settings → Environment Variables**, add:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Name | Value |
+|---|---|
+| `API_BASE_URL` | `https://<your-app>.vercel.app` (or the real midterm API URL) |
+| `NEXTAUTH_URL` | `https://<your-app>.vercel.app` |
+| `NEXTAUTH_SECRET` | a long random string |
+| `API_JWT_SECRET` | another long random string |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then redeploy. Note: the mock API keeps its data in memory. On Vercel, each serverless instance has its own
+copy, and the data resets on a cold start.
